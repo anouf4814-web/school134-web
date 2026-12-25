@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة ثانوية 134 الإدارية المتكاملة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+                    colors: {
+                        navy: { 950: '#0a192f', 900: '#0f2547', 800: '#1e3a5f', 700: '#274b7a', 600: '#356099' },
+                        skybrand: { 500: '#0ea5e9', 100: '#e0f2fe', 50: '#f0f9ff' },
+                        gold: { 500: '#c9a227', 400: '#d4af37', 100: '#fbf6e4' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; color: #0f2547; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0f2547; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; font-size: 12px; }
+            .print-only { display: block !important; }
+            .print-container { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
+            table { width: 100% !important; border-collapse: collapse !important; }
+            th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; text-align: right !important; }
+            thead { background-color: #0f2547 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <div id="toast-container" class="fixed top-4 left-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-navy-900 z-[9998] flex flex-col items-center justify-center text-white transition-opacity duration-300">
+        <div class="w-16 h-16 border-4 border-gold-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <h2 class="text-xl font-bold tracking-wide">منصة ثانوية 134 الإدارية</h2>
+        <p class="text-skybrand-100 text-sm mt-1">جاري تهيئة الاتصال السحابي بـ Firebase...</p>
+    </div>
+
+    <div id="login-screen" class="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-4 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-skybrand-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl"></div>
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-gold-500/20 relative z-10">
+            <div class="bg-navy-900 p-6 text-center text-white border-b-4 border-gold-500">
+                <div class="w-16 h-16 mx-auto bg-white/10 rounded-2xl flex items-center justify-center border border-gold-400/50 mb-3 shadow-inner">
+                    <i class="fa-solid fa-building-columns text-3xl text-gold-400"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">منصة ثانوية 134 الإدارية</h1>
+                <p class="text-gold-400 text-sm font-medium mt-1">«منصة إدارية موحدة.. تنظيم أدق وإنجاز أسرع»</p>
+                <p class="text-skybrand-100 text-xs mt-2">إدارة تعليم الرياض — ثانوية ١٣٤</p>
+                <p class="text-skybrand-100 text-[11px] mt-1">المديرة: سلطانة الدويش | الإدارية: أريج الوادعي</p>
+            </div>
+            <form id="login-form" class="p-6 sm:p-8 space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-navy-900 mb-1.5">اسم المستخدم</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" id="login-username" required placeholder="أدخلي اسم المستخدم" class="w-full pr-10 pl-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-navy-900 mb-1.5">كلمة المرور</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="login-password" required placeholder="أدخلي كلمة المرور" class="w-full pr-10 pl-10 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 text-sm">
+                        <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 hover:text-navy-900"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+                <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-3 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="login-error-text"></span>
+                </div>
+                <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 border-b-2 border-gold-500">
+                    <span>تسجيل الدخول</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="pt-3 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-500">حساب المديرة الافتراضي: <span class="font-bold text-navy-900">admin</span> / <span class="font-bold text-navy-900">123456</span></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-shell" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen w-full overflow-x-hidden">
+        <aside id="sidebar" class="no-print fixed inset-y-0 right-0 z-40 w-72 bg-navy-900 text-white transform translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-navy-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/10 border border-gold-400/50 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-graduation-cap text-xl text-gold-400"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base leading-tight" id="sidebar-platform-name">ثانوية 134</h1>
+                        <p class="text-[11px] text-gold-400 font-medium">المنصة الإدارية المتكاملة</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-4 mx-3 mt-4 bg-navy-800/70 rounded-xl border border-navy-700/80 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gold-500/20 border border-gold-400 text-gold-400 flex items-center justify-center font-bold text-lg shrink-0"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="overflow-hidden">
+                    <p id="current-user-name" class="font-bold text-sm truncate">سلطانة الدويش</p>
+                    <p id="current-user-title" class="text-[11px] text-skybrand-100 truncate">مديرة المدرسة</p>
+                </div>
+            </div>
+            <nav id="sidebar-nav" class="flex-1 p-3 space-y-1.5 overflow-y-auto mt-2"></nav>
+            <div class="p-4 border-t border-navy-800 text-center space-y-2">
+                <div id="cloud-status-badge" class="flex items-center justify-center gap-2 text-[11px] text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>متصل بـ Firestore (school-134-admin)</span>
+                </div>
+                <button onclick="logout()" class="w-full py-2.5 px-4 bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </aside>
+
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 py-3 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 text-navy-900 hover:bg-slate-200"><i class="fa-solid fa-bars text-lg"></i></button>
+                    <div>
+                        <h2 id="page-title" class="font-extrabold text-lg sm:text-xl text-navy-900">لوحة التحكم الرئيسية</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">إدارة تعليم الرياض | المديرة: سلطانة الدويش | الإدارية: أريج الوادعي</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="current-year-badge" class="hidden md:inline-flex items-center gap-1.5 bg-skybrand-50 text-navy-800 border border-skybrand-100 px-3 py-1 rounded-full text-xs font-bold">
+                        <i class="fa-regular fa-calendar text-skybrand-500"></i>
+                        <span id="topbar-academic-year">1448 هـ</span>
+                    </span>
+                    <button onclick="window.print()" class="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 transition text-xs font-bold flex items-center gap-1.5" title="طباعة الصفحة الحالية">
+                        <i class="fa-solid fa-print"></i>
+                        <span class="hidden sm:inline">طباعة</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="print-only p-4 mb-4 border-b-2 border-navy-900 text-center">
+                <h1 class="text-2xl font-extrabold text-navy-900">المملكة العربية السعودية — وزارة التعليم — إدارة تعليم الرياض</h1>
+                <h2 class="text-lg font-bold text-navy-800 mt-1" id="print-school-header">ثانوية 134 — المنصة الإدارية المتكاملة</h2>
+                <p class="text-sm text-slate-600 mt-1">المدرسة: ثانوية ١٣٤ | المديرة: سلطانة الدويش | الإدارية: أريج الوادعي | تاريخ الطباعة: <span id="print-date"></span></p>
+            </div>
+
+            <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto"></main>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between border-b-2 border-gold-500">
+                <h3 id="modal-title" class="font-bold text-base sm:text-lg flex items-center gap-2">عنوان النافذة</h3>
+                <button onclick="closeModal()" class="text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="modal-body" class="p-5 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyB4N7trPBH07KDezDe2oyRWtTaB48dUjtA",
+            authDomain: "school-134-admin.firebaseapp.com",
+            projectId: "school-134-admin",
+            storageBucket: "school-134-admin.firebasestorage.app",
+            messagingSenderId: "203184037025",
+            appId: "1:203184037025:web:36f36433fc365d72a824e0",
+            measurementId: "G-L4DXE5HYG1"
+        };
+
+        const DEFAULT_SETTINGS = {
+            schoolName: "ثانوية ١٣٤",
+            educationOffice: "إدارة تعليم الرياض",
+            principal: "سلطانة الدويش",
+            platformName: "منصة ثانوية 134 الإدارية",
+            academicYear: "1448 هـ",
+            supervisor: "أريج الوادعي",
+            grades: ["الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"],
+            classes: ["1", "2", "3", "4", "5", "6"],
+            expenseCategories: ["مستلزمات مكتبية", "أدوات تعليمية", "صيانة", "نظافة", "ضيافة", "تجهيزات مدرسية", "مصروفات أخرى"]
+        };
+
+        const ALL_PERMISSIONS = {
+            dashboard: { view: true },
+            lateness: { view: true, add: true, edit: true, delete: true, print: true, export: true },
+            transport: { view: true, add: true, edit: true, delete: true, print: true, export: true },
+            budget: { view: true, add: true, edit: true, delete: true, print: true, export: true },
+            reports: { view: true, print: true, export: true },
+            users: { view: true, add: true, edit: true, delete: true },
+            logs: { view: true, print: true, export: true },
+            settings: { view: true, edit: true }
+        };
+
+        const DEFAULT_ADMIN = {
+            id: "admin_areej",
+            fullName: "سلطانة الدويش",
+            jobTitle: "مديرة المدرسة - مدير النظام",
+            username: "admin",
+            password: "",
+            isSuperAdmin: true,
+            active: true,
+            lastLogin: null,
+            permissions: ALL_PERMISSIONS
+        };
+
+        window.state = {
+            currentUser: null,
+            activeSection: "dashboard",
+            settings: { ...DEFAULT_SETTINGS },
+            users: [DEFAULT_ADMIN],
+            lateness: [],
+            transport: [],
+            budgetConfig: { fiscalYear: "1448 هـ", totalBudget: 50000, startDate: "2026-08-23", endDate: "2027-06-25", description: "الميزانية التشغيلية للعام الدراسي", notes: "" },
+            invoices: [],
+            logs: [],
+            charts: {}
+        };
+
+        let db = null, auth = null, cloudReady = false, renderTimer = null;
+        const appId = 'school-134-admin';
+
+        async function hashPassword(str) {
+            if (!str) return '';
+            if (str.startsWith('h_')) return str;
+            try {
+                const msgBuffer = new TextEncoder().encode(str + '_s134_salt');
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return 'h_' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+            } catch {
+                return 'h_' + btoa(unescape(encodeURIComponent(str)));
+            }
+        }
+
+        function getDocRef(docName) {
+            return db.collection('artifacts').doc(appId).collection('public').doc('data').collection('school134_store').doc(docName);
+        }
+
+        function saveLocalKey(key, data) {
+            try { localStorage.setItem('s134_' + key, JSON.stringify(data)); } catch (e) {}
+        }
+
+        function loadLocalKey(key) {
+            try {
+                const raw = localStorage.getItem('s134_' + key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        async function saveCloudKey(key, data) {
+            saveLocalKey(key, data);
+            if (!cloudReady || !db) return;
+            try {
+                await getDocRef(key).set({ payload: JSON.stringify(data), updatedAt: new Date().toISOString() });
+            } catch (err) {
+                console.error("خطأ في الحفظ السحابي:", err);
+                showToast("تم الحفظ محلياً (تعذر المزامنة السحابية مؤقتاً)", "warning");
+            }
+        }
+
+        function setCloudBadge(connected, label) {
+            const badge = document.getElementById('cloud-status-badge');
+            if (!badge) return;
+            badge.className = connected ? 'flex items-center justify-center gap-2 text-[11px] text-emerald-400' : 'flex items-center justify-center gap-2 text-[11px] text-amber-300';
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-300'}"></span><span>${label}</span>`;
+        }
+
+        function scheduleRender() {
+            if (!window.state.currentUser) return;
+            clearTimeout(renderTimer);
+            renderTimer = setTimeout(() => renderApp(), 120);
+        }
+
+        async function initCloud() {
+            // 1. تهيئة فورية لحساب المديرة والبيانات المحلية حتى يعمل الملف فوراً بدون انتظار
+            DEFAULT_ADMIN.password = await hashPassword("123456");
+            const keys = ['settings', 'users', 'lateness', 'transport', 'budgetConfig', 'invoices', 'logs'];
+            keys.forEach(key => {
+                const localData = loadLocalKey(key);
+                if (localData !== null) {
+                    window.state[key] = localData;
+                }
+            });
+            if (!window.state.users || !window.state.users.length) {
+                window.state.users = [DEFAULT_ADMIN];
+            } else if (!window.state.users.some(u => u.isSuperAdmin)) {
+                window.state.users.unshift(DEFAULT_ADMIN);
+            }
+            finishLoading();
+
+            // 2. الاتصال السحابي بـ Firebase في الخلفية (لا يعلّق الشاشة أبداً)
+            try {
+                if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+                    setCloudBadge(false, 'وضع محلي (بدون إنترنت/سحابة)');
+                    return;
+                }
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(FIREBASE_CONFIG);
+                }
+                auth = firebase.auth();
+                db = firebase.firestore();
+                try { await auth.signInAnonymously(); } catch (authErr) { console.warn("Anonymous auth skipped:", authErr); }
+                cloudReady = true;
+                setCloudBadge(true, 'متصل بـ Firestore (school-134-admin)');
+
+                keys.forEach(key => {
+                    getDocRef(key).onSnapshot((snap) => {
+                        if (snap.exists && snap.data() && snap.data().payload) {
+                            try {
+                                const parsed = JSON.parse(snap.data().payload);
+                                window.state[key] = parsed;
+                                saveLocalKey(key, parsed);
+                                if (key === 'users' && !window.state.users.some(u => u.isSuperAdmin)) {
+                                    window.state.users.unshift(DEFAULT_ADMIN);
+                                }
+                            } catch (e) { console.error("خطأ في قراءة البيانات:", key, e); }
+                        } else if (key === 'users') {
+                            saveCloudKey('users', window.state.users);
+                        }
+                        if (window.state.currentUser) {
+                            const updatedMe = window.state.users.find(u => u.id === window.state.currentUser.id);
+                            if (updatedMe) {
+                                if (!updatedMe.active) { showToast("تم إيقاف حسابك من قبل الإدارة", "error"); logout(); }
+                                else window.state.currentUser = updatedMe;
+                            }
+                            scheduleRender();
+                        }
+                    }, (err) => {
+                        console.warn("onSnapshot error for", key, err);
+                        setCloudBadge(false, 'وضع محلي — تحققي من قواعد Firestore');
+                    });
+                });
+            } catch (err) {
+                console.error("فشل تهيئة السحابة:", err);
+                setCloudBadge(false, 'وضع محلي (غير متصل بالسحابة)');
+            }
+        }
+
+        function finishLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => { if (overlay && overlay.parentNode) overlay.remove(); }, 350);
+            }
+            if (!window.state.currentUser) document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        window.showToast = function (message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-emerald-600 text-white border-emerald-700', error: 'bg-red-600 text-white border-red-700', warning: 'bg-amber-500 text-navy-950 border-amber-600', info: 'bg-navy-900 text-white border-gold-500' };
+            const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-r-4 text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0', '-translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500);
+        };
+
+        window.hasPerm = function (section, action = 'view') {
+            const u = window.state.currentUser;
+            if (!u) return false;
+            if (u.isSuperAdmin) return true;
+            return !!(u.permissions && u.permissions[section] && u.permissions[section][action]);
+        };
+
+        window.addLog = async function (actionType, sectionName, description) {
+            const now = new Date();
+            const entry = {
+                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                userName: window.state.currentUser ? window.state.currentUser.fullName : 'النظام',
+                actionType, section: sectionName, description,
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+            };
+            window.state.logs.unshift(entry);
+            if (window.state.logs.length > 500) window.state.logs = window.state.logs.slice(0, 500);
+            await saveCloudKey('logs', window.state.logs);
+        };
+
+        window.exportToCSV = function (filename, headers, rows) {
+            const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const csvContent = "\uFEFF" + [headers.map(escapeCSV).join(','), ...rows.map(r => r.map(escapeCSV).join(','))].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("تم تصدير الملف بنجاح", "success");
+        };
+
+        window.openModal = function (title, htmlContent, maxWidthClass = 'max-w-2xl') {
+            const overlay = document.getElementById('modal-overlay');
+            const box = document.getElementById('modal-box');
+            box.className = `bg-white rounded-2xl shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden border border-slate-200`;
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-body').innerHTML = htmlContent;
+            overlay.classList.remove('hidden');
+        };
+
+        window.closeModal = function () { document.getElementById('modal-overlay').classList.add('hidden'); };
+
+        window.confirmAction = function (message, onConfirm) {
+            openModal(
+                '<i class="fa-solid fa-triangle-exclamation text-gold-400"></i> تأكيد الإجراء',
+                `<div class="text-center py-4 space-y-5">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-3xl"><i class="fa-solid fa-trash-can"></i></div>
+                    <p class="text-navy-900 font-bold text-base">${message}</p>
+                    <p class="text-xs text-slate-500">لا يمكن التراجع عن هذا الإجراء بعد تنفيذه.</p>
+                    <div class="flex items-center justify-center gap-3 pt-2">
+                        <button id="confirm-yes-btn" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition">نعم، تأكيد</button>
+                        <button onclick="closeModal()" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-navy-900 rounded-xl font-bold text-sm transition">إلغاء</button>
+                    </div>
+                </div>`,
+                'max-w-md'
+            );
+            document.getElementById('confirm-yes-btn').onclick = () => { closeModal(); onConfirm(); };
+        };
+
+        window.togglePasswordVisibility = function (id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        };
+
+        window.toggleSidebar = function () {
+            document.getElementById('sidebar').classList.toggle('translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        };
+
+        function todayStr() { return new Date().toISOString().split('T')[0]; }
+        function formatMoney(num) { return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س'; }
+        function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error');
+            const errText = document.getElementById('login-error-text');
+
+            const hashed = await hashPassword(password);
+            const user = window.state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && (u.password === hashed || u.password === password));
+
+            if (!user) { errText.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة"; errBox.classList.remove('hidden'); return; }
+            if (!user.active) { errText.textContent = "هذا الحساب موقوف حالياً، يرجى التواصل مع مديرة المدرسة"; errBox.classList.remove('hidden'); return; }
+
+            errBox.classList.add('hidden');
+            user.lastLogin = new Date().toISOString();
+            window.state.currentUser = user;
+            await saveCloudKey('users', window.state.users);
+            await addLog('تسجيل دخول', 'النظام', `تم تسجيل دخول المستخدمة: ${user.fullName}`);
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            const sectionsOrder = ['dashboard', 'lateness', 'transport', 'budget', 'reports', 'users', 'logs', 'settings'];
+            window.state.activeSection = sectionsOrder.find(s => hasPerm(s, 'view')) || 'dashboard';
+            renderApp();
+            showToast(`أهلاً بكِ، ${user.fullName}`, "success");
+        });
+
+        window.logout = function () {
+            window.state.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+        };
+
+        const NAV_ITEMS = [
+            { id: 'dashboard', label: 'لوحة التحكم الرئيسية', icon: 'fa-chart-pie' },
+            { id: 'lateness', label: 'التأخر الصباحي', icon: 'fa-clock' },
+            { id: 'transport', label: 'النقل المدرسي', icon: 'fa-bus' },
+            { id: 'budget', label: 'الميزانية المدرسية', icon: 'fa-wallet' },
+            { id: 'reports', label: 'مركز التقارير والإحصائيات', icon: 'fa-file-lines' },
+            { id: 'users', label: 'المستخدمات والصلاحيات', icon: 'fa-users-gear' },
+            { id: 'logs', label: 'سجل العمليات الإدارية', icon: 'fa-clock-rotate-left' },
+            { id: 'settings', label: 'الإعدادات والنسخ الاحتياطي', icon: 'fa-gear' },
+        ];
+
+        window.navigateTo = function (sectionId) {
+            if (!hasPerm(sectionId, 'view')) { showToast("عذراً، ليس لديكِ صلاحية الدخول لهذا القسم", "error"); return; }
+            window.state.activeSection = sectionId;
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+            renderApp();
+        };
+
+        function renderApp() {
+            const u = window.state.currentUser;
+            if (!u) return;
+
+            document.getElementById('current-user-name').textContent = u.fullName;
+            document.getElementById('current-user-title').textContent = u.jobTitle;
+            document.getElementById('sidebar-platform-name').textContent = window.state.settings.schoolName;
+            document.getElementById('topbar-academic-year').textContent = window.state.settings.academicYear;
+            document.getElementById('print-school-header').textContent = `${window.state.settings.platformName} — العام الدراسي ${window.state.settings.academicYear}`;
+            document.getElementById('print-date').textContent = new Date().toLocaleString('ar-SA');
+
+            document.getElementById('sidebar-nav').innerHTML = NAV_ITEMS.filter(item => hasPerm(item.id, 'view')).map(item => {
+                const isActive = window.state.activeSection === item.id;
+                return `<button onclick="navigateTo('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition ${isActive ? 'bg-gold-500 text-navy-950 shadow-lg' : 'text-slate-200 hover:bg-navy-800 hover:text-white'}">
+                    <i class="fa-solid ${item.icon} w-5 text-center text-base"></i><span>${item.label}</span>
+                </button>`;
+            }).join('');
+
+            const activeItem = NAV_ITEMS.find(i => i.id === window.state.activeSection);
+            document.getElementById('page-title').textContent = activeItem ? activeItem.label : 'لوحة التحكم';
+
+            Object.values(window.state.charts).forEach(c => { try { c.destroy(); } catch {} });
+            window.state.charts = {};
+
+            const main = document.getElementById('main-content');
+            switch (window.state.activeSection) {
+                case 'dashboard': renderDashboard(main); break;
+                case 'lateness': renderLateness(main); break;
+                case 'transport': renderTransport(main); break;
+                case 'budget': renderBudget(main); break;
+                case 'reports': renderReports(main); break;
+                case 'users': renderUsers(main); break;
+                case 'logs': renderLogs(main); break;
+                case 'settings': renderSettings(main); break;
+                default: renderDashboard(main);
+            }
+        }
+
+        function statCard(title, value, icon, textColor, bgColor, smallText = false) {
+            return `<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3 hover:shadow-md transition">
+                <div class="w-11 h-11 rounded-xl ${bgColor} ${textColor} flex items-center justify-center text-lg shrink-0"><i class="fa-solid ${icon}"></i></div>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold text-slate-500 truncate">${title}</p>
+                    <p class="${smallText ? 'text-sm sm:text-base' : 'text-xl sm:text-2xl'} font-extrabold text-navy-900 truncate">${value}</p>
+                </div>
+            </div>`;
+        }
+
+        function renderDashboard(container) {
+            const today = todayStr(), now = new Date();
+            const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().split('T')[0];
+            const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+
+            const lateToday = window.state.lateness.filter(r => r.date === today).length;
+            const lateWeek = window.state.lateness.filter(r => r.date >= weekAgo).length;
+            const lateMonth = window.state.lateness.filter(r => r.date >= monthStart).length;
+            const lateTotal = window.state.lateness.length;
+            const gradeCounts = {};
+            window.state.lateness.forEach(r => gradeCounts[r.grade] = (gradeCounts[r.grade] || 0) + 1);
+            const topGrade = Object.entries(gradeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'لا يوجد';
+
+            const transTotal = window.state.transport.length;
+            const transGov = window.state.transport.filter(r => r.transportType === 'حكومي').length;
+            const transPriv = window.state.transport.filter(r => r.transportType === 'خاص').length;
+            const busSet = new Set(window.state.transport.map(r => r.busNumber).filter(Boolean));
+
+            const budgetTotal = Number(window.state.budgetConfig.totalBudget || 0);
+            const expensesTotal = window.state.invoices.reduce((sum, inv) => sum + Number(inv.amount || 0), 0);
+            const remaining = budgetTotal - expensesTotal;
+            const spendPercent = budgetTotal > 0 ? Math.min(100, (expensesTotal / budgetTotal) * 100) : 0;
+
+            const showLate = hasPerm('lateness', 'view'), showTrans = hasPerm('transport', 'view'), showBudget = hasPerm('budget', 'view');
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-l from-navy-900 to-navy-800 rounded-2xl p-6 text-white shadow-lg border-b-4 border-gold-500 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold">مرحباً بكِ، ${escapeHtml(window.state.currentUser.fullName)} 👋</h3>
+                        <p class="text-skybrand-100 text-sm mt-1">«منصة إدارية موحدة.. تنظيم أدق وإنجاز أسرع» — ${escapeHtml(window.state.settings.schoolName)}</p>
+                    </div>
+                    <div class="bg-white/10 border border-gold-400/40 rounded-xl px-4 py-2 text-center shrink-0">
+                        <p class="text-[11px] text-gold-400 font-bold">تاريخ اليوم</p>
+                        <p class="text-sm font-bold">${today}</p>
+                    </div>
+                </div>
+                ${showLate ? `<h4 class="font-extrabold text-navy-900 text-base mb-3 flex items-center gap-2"><i class="fa-solid fa-clock text-skybrand-500"></i> إحصائيات التأخر الصباحي</h4>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-6">
+                    ${statCard('تأخر اليوم', lateToday, 'fa-calendar-day', 'text-skybrand-500', 'bg-skybrand-50')}
+                    ${statCard('خلال الأسبوع', lateWeek, 'fa-calendar-week', 'text-navy-800', 'bg-slate-100')}
+                    ${statCard('خلال الشهر', lateMonth, 'fa-calendar-days', 'text-indigo-600', 'bg-indigo-50')}
+                    ${statCard('الإجمالي', lateTotal, 'fa-layer-group', 'text-amber-600', 'bg-amber-50')}
+                    ${statCard('أكثر الصفوف تأخراً', topGrade, 'fa-ranking-star', 'text-red-600', 'bg-red-50', true)}
+                </div>` : ''}
+                ${showTrans ? `<h4 class="font-extrabold text-navy-900 text-base mb-3 flex items-center gap-2"><i class="fa-solid fa-bus text-gold-500"></i> إحصائيات النقل المدرسي</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                    ${statCard('إجمالي الطالبات', transTotal, 'fa-users', 'text-navy-900', 'bg-slate-100')}
+                    ${statCard('نقل حكومي', transGov, 'fa-bus-simple', 'text-emerald-600', 'bg-emerald-50')}
+                    ${statCard('نقل خاص', transPriv, 'fa-van-shuttle', 'text-skybrand-500', 'bg-skybrand-50')}
+                    ${statCard('عدد الحافلات', busSet.size, 'fa-route', 'text-gold-500', 'bg-gold-100')}
+                </div>` : ''}
+                ${showBudget ? `<h4 class="font-extrabold text-navy-900 text-base mb-3 flex items-center gap-2"><i class="fa-solid fa-wallet text-emerald-600"></i> إحصائيات الميزانية المدرسية</h4>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-6">
+                    ${statCard('إجمالي الميزانية', formatMoney(budgetTotal), 'fa-sack-dollar', 'text-navy-900', 'bg-slate-100', true)}
+                    ${statCard('إجمالي المصروفات', formatMoney(expensesTotal), 'fa-file-invoice-dollar', 'text-red-600', 'bg-red-50', true)}
+                    ${statCard('المبلغ المتبقي', formatMoney(remaining), 'fa-piggy-bank', remaining < budgetTotal * 0.15 ? 'text-red-600' : 'text-emerald-600', remaining < budgetTotal * 0.15 ? 'bg-red-50' : 'bg-emerald-50', true)}
+                    ${statCard('نسبة الصرف', spendPercent.toFixed(1) + '%', 'fa-percent', 'text-gold-500', 'bg-gold-100')}
+                    ${statCard('عدد الفواتير', window.state.invoices.length, 'fa-receipt', 'text-skybrand-500', 'bg-skybrand-50')}
+                </div>` : ''}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    ${showLate ? `<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200"><h4 class="font-bold text-navy-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-column text-skybrand-500"></i> توزيع التأخر حسب الصفوف</h4><div class="h-64 relative"><canvas id="chart-late-grades"></canvas></div></div>` : ''}
+                    ${showBudget ? `<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200"><h4 class="font-bold text-navy-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-doughnut text-gold-500"></i> توزيع المصروفات حسب التصنيف</h4><div class="h-64 relative"><canvas id="chart-budget-cats"></canvas></div></div>` : ''}
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-navy-900 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-navy-800"></i> آخر العمليات الإدارية</h4>
+                        ${hasPerm('logs', 'view') ? `<button onclick="navigateTo('logs')" class="text-xs font-bold text-skybrand-500 hover:underline">عرض السجل الكامل</button>` : ''}
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 text-navy-900 font-bold border-b border-slate-200">
+                                <tr><th class="p-3 text-right">المستخدمة</th><th class="p-3 text-right">العملية</th><th class="p-3 text-right">القسم</th><th class="p-3 text-right">الوصف</th><th class="p-3 text-right">التاريخ والوقت</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${window.state.logs.slice(0, 6).map(l => `<tr><td class="p-3 font-bold text-navy-900">${escapeHtml(l.userName)}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-skybrand-50 text-navy-800 text-xs font-bold">${escapeHtml(l.actionType)}</span></td><td class="p-3 text-slate-600">${escapeHtml(l.section)}</td><td class="p-3 text-slate-700">${escapeHtml(l.description)}</td><td class="p-3 text-xs text-slate-500 whitespace-nowrap">${l.date} | ${l.time}</td></tr>`).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">لا توجد عمليات مسجلة بعد</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            if (showLate && document.getElementById('chart-late-grades')) {
+                const labels = window.state.settings.grades;
+                window.state.charts.lateGrades = new Chart(document.getElementById('chart-late-grades'), {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: 'عدد حالات التأخر', data: labels.map(g => gradeCounts[g] || 0), backgroundColor: '#0ea5e9', borderRadius: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+            if (showBudget && document.getElementById('chart-budget-cats')) {
+                const catMap = {};
+                window.state.invoices.forEach(inv => catMap[inv.category] = (catMap[inv.category] || 0) + Number(inv.amount || 0));
+                const labels = Object.keys(catMap), data = Object.values(catMap);
+                window.state.charts.budgetCats = new Chart(document.getElementById('chart-budget-cats'), {
+                    type: 'doughnut',
+                    data: { labels: labels.length ? labels : ['لا توجد مصروفات'], datasets: [{ data: data.length ? data : [1], backgroundColor: labels.length ? ['#0f2547', '#0ea5e9', '#c9a227', '#10b981', '#6366f1', '#f43f5e', '#64748b'] : ['#e2e8f0'] }] },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        let lateFilter = { search: '', grade: '', cls: '', date: '' };
+        function renderLateness(container) {
+            const canAdd = hasPerm('lateness', 'add'), canEdit = hasPerm('lateness', 'edit'), canDel = hasPerm('lateness', 'delete'), canExp = hasPerm('lateness', 'export');
+            const studentCounts = {};
+            window.state.lateness.forEach(r => { const k = r.studentName.trim(); studentCounts[k] = (studentCounts[k] || 0) + 1; });
+            const topStudents = Object.entries(studentCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const filtered = window.state.lateness.filter(r => {
+                const s = lateFilter.search.toLowerCase();
+                if (s && !r.studentName.toLowerCase().includes(s) && !(r.studentId || '').toLowerCase().includes(s)) return false;
+                if (lateFilter.grade && r.grade !== lateFilter.grade) return false;
+                if (lateFilter.cls && r.cls !== lateFilter.cls) return false;
+                if (lateFilter.date && r.date !== lateFilter.date) return false;
+                return true;
+            });
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 no-print">
+                    <div><h3 class="text-xl font-extrabold text-navy-900">إدارة التأخر الصباحي</h3><p class="text-xs text-slate-500">تسجيل ومتابعة حالات التأخر مع التنبيه التلقائي للتكرار</p></div>
+                    <div class="flex flex-wrap gap-2">
+                        ${canAdd ? `<button onclick="openLateModal()" class="px-4 py-2.5 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow"><i class="fa-solid fa-plus"></i> تسجيل تأخر جديد</button>` : ''}
+                        ${canExp ? `<button onclick="exportLatenessCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>` : ''}
+                    </div>
+                </div>
+                ${topStudents.length ? `<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-6"><h4 class="font-bold text-sm text-navy-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-fire text-red-500"></i> الطالبات الأكثر تكراراً للتأخر</h4><div class="flex flex-wrap gap-2">${topStudents.map(([name, count]) => `<div class="flex items-center gap-2 bg-red-50 border border-red-100 px-3 py-1.5 rounded-full text-xs font-bold text-navy-900"><span>${escapeHtml(name)}</span><span class="bg-red-600 text-white px-2 py-0.5 rounded-full">${count} مرات</span></div>`).join('')}</div></div>` : ''}
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 no-print">
+                    <input type="text" placeholder="بحث بالاسم أو الرقم المدرسي..." value="${escapeHtml(lateFilter.search)}" oninput="lateFilter.search=this.value; renderLateness(document.getElementById('main-content'))" class="px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                    <select onchange="lateFilter.grade=this.value; renderLateness(document.getElementById('main-content'))" class="px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none"><option value="">جميع الصفوف</option>${window.state.settings.grades.map(g => `<option value="${g}" ${lateFilter.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+                    <select onchange="lateFilter.cls=this.value; renderLateness(document.getElementById('main-content'))" class="px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none"><option value="">جميع الفصول</option>${window.state.settings.classes.map(c => `<option value="${c}" ${lateFilter.cls === c ? 'selected' : ''}>فصل ${c}</option>`).join('')}</select>
+                    <input type="date" value="${lateFilter.date}" onchange="lateFilter.date=this.value; renderLateness(document.getElementById('main-content'))" class="px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none">
+                    <button onclick="lateFilter={search:'',grade:'',cls:'',date:''}; renderLateness(document.getElementById('main-content'))" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-navy-900 rounded-xl text-sm font-bold">إعادة تعيين</button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-container"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-navy-900 text-white"><tr><th class="p-3 text-right">اسم الطالبة</th><th class="p-3 text-right">الصف / الفصل</th><th class="p-3 text-right">التاريخ</th><th class="p-3 text-right">وقت الوصول</th><th class="p-3 text-right">السبب</th><th class="p-3 text-right">إجمالي مرات تأخرها</th><th class="p-3 text-right">المسؤولة</th>${(canEdit || canDel) ? `<th class="p-3 text-center no-print">إجراءات</th>` : ''}</tr></thead><tbody class="divide-y divide-slate-100">${filtered.map(r => `<tr><td class="p-3 font-bold text-navy-900">${escapeHtml(r.studentName)}</td><td class="p-3">${escapeHtml(r.grade)} - ${escapeHtml(r.cls)}</td><td class="p-3 whitespace-nowrap">${r.date}</td><td class="p-3 whitespace-nowrap">${r.time || '-'}</td><td class="p-3 text-slate-600">${escapeHtml(r.reason || '-')}</td><td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${studentCounts[r.studentName.trim()] >= 3 ? 'bg-red-100 text-red-700' : 'bg-skybrand-50 text-navy-800'}">${studentCounts[r.studentName.trim()]}</span></td><td class="p-3 text-xs text-slate-500">${escapeHtml(r.recordedBy)}</td>${(canEdit || canDel) ? `<td class="p-3 text-center no-print whitespace-nowrap">${canEdit ? `<button onclick="openLateModal('${r.id}')" class="p-1.5 text-skybrand-500 hover:bg-skybrand-50 rounded-lg"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}${canDel ? `<button onclick="deleteLate('${r.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="8" class="p-8 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`}</tbody></table></div></div>
+            `;
+        }
+        window.openLateModal = function (id = null) {
+            const rec = id ? window.state.lateness.find(r => r.id === id) : null;
+            openModal(rec ? 'تعديل سجل تأخر' : 'تسجيل حالة تأخر جديدة', `<form id="late-form" class="space-y-4"><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><d
